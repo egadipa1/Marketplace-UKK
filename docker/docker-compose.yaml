@@ -1,0 +1,48 @@
+services:
+  app:
+    build:
+      context: ../backend
+      dockerfile: ../backend/Dockerfile
+    container_name: marketplace_app
+    restart: unless-stopped
+    volumes:
+      - ../backend:/var/www/html
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+    env_file:
+      - ../backend/.env
+
+  db:
+    image: postgres:15
+    container_name: marketplace_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: marketplace
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    container_name: marketplace_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  npm:
+    image: node:20
+    working_dir: /app
+    volumes:
+      - ../vue:/app
+    command: npm run dev
+    ports:
+      - "5173:5173"
+
+volumes:
+  db_data:
